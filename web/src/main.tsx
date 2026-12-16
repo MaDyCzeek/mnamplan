@@ -12,3 +12,16 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>
 );
+
+// Register offline PWA Service Worker on standard web origins (skip Android WebView appassets)
+if (
+  'serviceWorker' in navigator &&
+  window.location.hostname !== 'appassets.androidplatform.net' &&
+  (window.location.protocol === 'https:' || window.location.hostname === 'localhost')
+) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Ignore registration failure on unsupported/incognito contexts
+    });
+  });
+}

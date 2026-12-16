@@ -36,6 +36,7 @@ import {
   triggerHaptic,
 } from './utils/storage';
 import { createSnapshotDeals, fetchLiveDealsFromAndroid } from './utils/deals';
+import { matchesDietaryFilters } from './utils/dietary';
 import { buildShoppingList, generateWeekPlan, pickQuickSwap } from './utils/planner';
 import { Onboarding } from './components/Onboarding';
 import { WeekPlanView } from './components/WeekPlanView';
@@ -88,10 +89,14 @@ export default function App() {
     setToast(msg);
   }, []);
 
-  // Sync Dark Mode theme to DOM and native Android system bars
+  // Sync Dark Mode theme to DOM, PWA theme-color meta tag, and native Android system bars
   useEffect(() => {
     const isDark = Boolean(prefs.darkMode);
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? '#181310' : '#FFF8EE');
+    }
     try {
       window.AndroidBridge?.setTheme?.(isDark);
     } catch {
@@ -157,13 +162,13 @@ export default function App() {
     [showToast]
   );
 
-  // Auto-refresh live deals on startup if cache is stale OR contains unselected stores from older versions
+  // Auto-refresh live deals on startup (uses static akce.json feed first, with Android fallback)
   useEffect(() => {
     const hasForeignStore = dealsCache.deals.some(
       (d) => d.storeId === 'other' || !activeStores.includes(d.storeId)
     );
     const stale = !dealsCache.isLive || hasForeignStore || Date.now() - dealsCache.fetchedAt > 4 * 60 * 60 * 1000;
-    if (stale && window.AndroidBridge?.fetchLiveDeals) {
+    if (stale) {
       void refreshLiveDeals(activeStores, true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -237,9 +242,7 @@ export default function App() {
     setShopping((s) => ({ ...s, checkedKeys: [] }));
     setTab('plan');
     showToast('Tvůj týdenní jídelníček je připraven!');
-    if (window.AndroidBridge?.fetchLiveDeals) {
-      void refreshLiveDeals([normalized.store], true);
-    }
+    void refreshLiveDeals([normalized.store], true);
   };
 
   const handleRegenerateWeek = () => {
@@ -288,11 +291,7 @@ export default function App() {
 
   const handleChangeStore = (store: StoreId) => {
     setPrefs((p) => ({ ...p, store, selectedStores: [store] }));
-    if (window.AndroidBridge?.fetchLiveDeals) {
-      void refreshLiveDeals([store], false);
-    } else {
-      setDealsCache(createSnapshotDeals(store, [store]));
-    }
+    void refreshLiveDeals([store], false);
   };
 
   const handleQuickSwap = (day: DayKey, slot: MealSlot) => {
@@ -538,7 +537,11 @@ export default function App() {
           <DealsView
             dealsCache={strictDealsCache}
             loading={dealsLoading}
-            allRecipes={allRecipes}
+            allRecipes={allRecipes.filter(
+              (r) =>
+                r.appliances.every((a) => prefs.appliances.includes(a)) &&
+                matchesDietaryFilters(r, prefs.dietaryFilters)
+            )}
             prefs={prefs}
             activeTheme={activeTheme}
             onRefreshDeals={() => void refreshLiveDeals(activeStores, false)}
@@ -609,7 +612,11 @@ export default function App() {
 
         {tab === 'swipe' && (
           <SwipeView
-            recipes={allRecipes.filter((r) => r.appliances.every((a) => prefs.appliances.includes(a)))}
+            recipes={allRecipes.filter(
+              (r) =>
+                r.appliances.every((a) => prefs.appliances.includes(a)) &&
+                matchesDietaryFilters(r, prefs.dietaryFilters)
+            )}
             taste={taste}
             store={prefs.store}
             onRate={handleRateSwipe}
@@ -647,17 +654,21 @@ export default function App() {
             prefs={prefs}
             taste={taste}
             customRecipesCount={customRecipes.length}
+            matchingRecipesCount={
+              allRecipes.filter(
+                (r) =>
+                  r.appliances.every((a) => prefs.appliances.includes(a)) &&
+                  matchesDietaryFilters(r, prefs.dietaryFilters)
+              ).length
+            }
+            totalRecipesCount={allRecipes.length}
             otaState={otaState}
             onUpdatePrefs={(next) => {
               const prevStores = activeStores.join(',');
               const nextStores = (next.selectedStores && next.selectedStores.length > 0 ? next.selectedStores : [next.store]);
               setPrefs({ ...next, selectedStores: nextStores });
               if (nextStores.join(',') !== prevStores) {
-                if (window.AndroidBridge?.fetchLiveDeals) {
-                  void refreshLiveDeals(nextStores, false);
-                } else {
-                  setDealsCache(createSnapshotDeals(next.store, nextStores));
-                }
+                void refreshLiveDeals(nextStores, false);
               }
             }}
             onRegenerateWeek={handleRegenerateWeek}
@@ -749,7 +760,11 @@ export default function App() {
       {swapTarget && (
         <SwapPickerModal
           title={`Vybrat ${swapTarget.slot === 'lunch' ? 'oběd' : 'večeři'} (${DAYS.find((d) => d.key === swapTarget.day)?.label ?? ''})`}
-          recipes={allRecipes.filter((r) => r.appliances.every((a) => prefs.appliances.includes(a)))}
+          recipes={allRecipes.filter(
+            (r) =>
+              r.appliances.every((a) => prefs.appliances.includes(a)) &&
+              matchesDietaryFilters(r, prefs.dietaryFilters)
+          )}
           currentRecipeId={plan.days[swapTarget.day]?.[swapTarget.slot]}
           store={prefs.store}
           onSelect={(r) => {

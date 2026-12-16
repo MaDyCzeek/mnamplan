@@ -1,4 +1,4 @@
-import type { Aisle, Appliance, Category, DayKey, StoreId, ThemeWeekId, UserPreferences } from '../types';
+import type { Aisle, Appliance, Category, DayKey, DietaryFilter, StoreId, ThemeWeekId, UserPreferences } from '../types';
 
 export const DAYS: { key: DayKey; short: string; label: string }[] = [
   { key: 'mon', short: 'Po', label: 'Pondělí' },
@@ -173,6 +173,16 @@ export const AISLES: { id: Aisle; label: string; emoji: string; order: number }[
   { id: 'frozen', label: 'Mražené a ostatní', emoji: '🧊', order: 7 },
 ];
 
+export const DIETARY_FILTERS: { id: DietaryFilter; label: string; emoji: string; desc: string }[] = [
+  { id: 'gluten_free', label: 'Bez lepku', emoji: '🌾', desc: 'Vynechá mouku, těstoviny, pečivo a tortilly' },
+  { id: 'lactose_free', label: 'Bez laktózy', emoji: '🥛', desc: 'Vynechá mléko, smetanu, máslo, jogurt a sýry' },
+  { id: 'nut_free', label: 'Bez ořechů', emoji: '🥜', desc: 'Vynechá ořechy, arašídy, mandle i pesto' },
+  { id: 'vegetarian', label: 'Vegetariánské', emoji: '🥗', desc: 'Bez masa, uzenin a ryb' },
+  { id: 'no_mushrooms', label: 'Bez hub', emoji: '🍄', desc: 'Vynechá žampiony, hlívu i lesní houby' },
+  { id: 'no_fish', label: 'Bez ryb', emoji: '🐟', desc: 'Vynechá lososa, tuňáka, tresku i mořské plody' },
+  { id: 'kid_friendly', label: 'Nepálivé / pro děti', emoji: '👶', desc: 'Vynechá chilli, jalapeño, srirachu a ostrá jídla' },
+];
+
 export { PHOTO_GALLERY as FOOD_IMAGES } from './images';
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
@@ -188,4 +198,5 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   activeThemeOverride: null,
   mealPrepTwoDays: false,
   darkMode: false,
+  dietaryFilters: [],
 };

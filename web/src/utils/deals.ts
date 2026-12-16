@@ -513,13 +513,113 @@ export function createSnapshotDeals(store: StoreId, selectedStores?: StoreId[]):
   };
 }
 
-export function fetchLiveDealsFromAndroid(stores: StoreId[]): Promise<DealsCache> {
-  const primary = stores[0] ?? 'lidl';
-  const csv = stores.join(',');
+const REMOTE_FEED_URL = 'https://madyczeek.github.io/mnamplan/akce.json';
 
+interface RawFeedDeal {
+  shop: string;
+  name: string;
+  priceRaw: string;
+  discountPct: string;
+  validity: string;
+}
+
+interface StaticFeedPayload {
+  schemaVersion?: number;
+  fetchedAt?: number;
+  stores?: Record<
+    string,
+    {
+      fetchedAt?: number;
+      deals?: RawFeedDeal[];
+      flyers?: { shop: string; title: string; url: string }[];
+    }
+  >;
+}
+
+function normalizeRawDeals(
+  rawDeals: RawFeedDeal[],
+  rawFlyers: { shop: string; title: string; url: string }[],
+  stores: StoreId[],
+  fetchedAt: number
+): DealsCache {
+  const primary = stores[0] ?? 'lidl';
+  const deals: LiveDeal[] = rawDeals
+    .map((d, idx) => {
+      const parsed = parsePriceRaw(d.priceRaw || '');
+      const storeId = mapShopNameToStoreId(d.shop || '');
+      return {
+        id: `live-${idx}-${(d.name || '').slice(0, 12)}`,
+        shop: d.shop || '',
+        storeId,
+        name: d.name || '',
+        priceRaw: d.priceRaw || '',
+        ...parsed,
+        discountPct: d.discountPct || '',
+        validity: d.validity || '',
+        matchedKeys: matchDealKeywords(d.name || '', parsed.unitAmount, parsed.baseUnit),
+      };
+    })
+    .filter((d) => d.storeId !== 'other' && stores.includes(d.storeId));
+
+  const flyers: LiveFlyer[] = rawFlyers.map((f) => ({
+    shop: f.shop,
+    title: f.title,
+    url: f.url,
+  }));
+
+  const detectedThemes = detectThemesFromData(deals, flyers);
+
+  return {
+    fetchedAt,
+    isLive: true,
+    store: primary,
+    deals,
+    flyers,
+    detectedThemes,
+  };
+}
+
+async function tryStaticDealsFeed(url: string, stores: StoreId[], timeoutMs: number): Promise<DealsCache | null> {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const sep = url.includes('?') ? '&' : '?';
+    const res = await fetch(`${url}${sep}t=${Math.floor(Date.now() / 60000)}`, {
+      cache: 'no-cache',
+      signal: controller?.signal,
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as StaticFeedPayload;
+    if (!data || !data.stores) return null;
+
+    const rawDeals: RawFeedDeal[] = [];
+    const rawFlyers: { shop: string; title: string; url: string }[] = [];
+    let latestFetch = data.fetchedAt ?? Date.now();
+
+    for (const sid of stores) {
+      const bucket = data.stores[sid];
+      if (!bucket) continue;
+      if (Array.isArray(bucket.deals)) rawDeals.push(...bucket.deals);
+      if (Array.isArray(bucket.flyers)) rawFlyers.push(...bucket.flyers);
+      if (bucket.fetchedAt && bucket.fetchedAt > latestFetch) {
+        latestFetch = bucket.fetchedAt;
+      }
+    }
+
+    if (rawDeals.length === 0) return null;
+    return normalizeRawDeals(rawDeals, rawFlyers, stores, latestFetch);
+  } catch {
+    return null;
+  } finally {
+    if (timer !== null) window.clearTimeout(timer);
+  }
+}
+
+function fetchViaAndroidBridge(stores: StoreId[]): Promise<DealsCache | null> {
+  const csv = stores.join(',');
   return new Promise((resolve) => {
     if (!window.AndroidBridge?.fetchLiveDeals) {
-      resolve(createSnapshotDeals(primary, stores));
+      resolve(null);
       return;
     }
 
@@ -529,9 +629,9 @@ export function fetchLiveDealsFromAndroid(stores: StoreId[]): Promise<DealsCache
     const timer = window.setTimeout(() => {
       if (!settled) {
         settled = true;
-        resolve(createSnapshotDeals(primary, stores));
+        resolve(null);
       }
-    }, 14000);
+    }, 12000);
 
     const prevHandler = window.__mnamOnDeals;
     window.__mnamOnDeals = (id: string, jsonStr: string) => {
@@ -547,52 +647,17 @@ export function fetchLiveDealsFromAndroid(stores: StoreId[]): Promise<DealsCache
         const payload = JSON.parse(jsonStr) as {
           ok?: boolean;
           fetchedAt?: number;
-          deals?: { shop: string; name: string; priceRaw: string; discountPct: string; validity: string }[];
+          deals?: RawFeedDeal[];
           flyers?: { shop: string; title: string; url: string }[];
         };
 
-        if (!payload.ok || !Array.isArray(payload.deals)) {
-          resolve(createSnapshotDeals(primary, stores));
+        if (!payload.ok || !Array.isArray(payload.deals) || payload.deals.length === 0) {
+          resolve(null);
           return;
         }
-
-        const deals: LiveDeal[] = payload.deals
-          .map((d, idx) => {
-            const parsed = parsePriceRaw(d.priceRaw || '');
-            const storeId = mapShopNameToStoreId(d.shop || '');
-            return {
-              id: `live-${idx}-${d.name.slice(0, 12)}`,
-              shop: d.shop || '',
-              storeId,
-              name: d.name || '',
-              priceRaw: d.priceRaw || '',
-              ...parsed,
-              discountPct: d.discountPct || '',
-              validity: d.validity || '',
-              matchedKeys: matchDealKeywords(d.name || '', parsed.unitAmount, parsed.baseUnit),
-            };
-          })
-          // Double guard on JS side: strictly keep ONLY the user's selected stores!
-          .filter((d) => d.storeId !== 'other' && stores.includes(d.storeId));
-
-        const flyers: LiveFlyer[] = (payload.flyers ?? []).map((f) => ({
-          shop: f.shop,
-          title: f.title,
-          url: f.url,
-        }));
-
-        const detectedThemes = detectThemesFromData(deals, flyers);
-
-        resolve({
-          fetchedAt: payload.fetchedAt ?? Date.now(),
-          isLive: true,
-          store: primary,
-          deals,
-          flyers,
-          detectedThemes,
-        });
+        resolve(normalizeRawDeals(payload.deals, payload.flyers ?? [], stores, payload.fetchedAt ?? Date.now()));
       } catch {
-        resolve(createSnapshotDeals(primary, stores));
+        resolve(null);
       }
     };
 
@@ -602,10 +667,40 @@ export function fetchLiveDealsFromAndroid(stores: StoreId[]): Promise<DealsCache
       if (!settled) {
         settled = true;
         window.clearTimeout(timer);
-        resolve(createSnapshotDeals(primary, stores));
+        resolve(null);
       }
     }
   });
+}
+
+export async function fetchLiveDealsFromAndroid(stores: StoreId[]): Promise<DealsCache> {
+  const primary = stores[0] ?? 'lidl';
+  const isAndroidWebView =
+    typeof window !== 'undefined' && window.location.hostname === 'appassets.androidplatform.net';
+
+  // 1) In PWA/Web, try same-origin daily ./akce.json first (instant, CORS-free, works on iPhone!)
+  if (!isAndroidWebView) {
+    const localFeed = await tryStaticDealsFeed('./akce.json', stores, 4500);
+    if (localFeed) return localFeed;
+  }
+
+  // 2) Try remote GitHub Pages daily feed (fast single JSON file, fixed centrally without app update)
+  const remoteFeed = await tryStaticDealsFeed(REMOTE_FEED_URL, stores, 4000);
+  if (remoteFeed && Date.now() - remoteFeed.fetchedAt < 48 * 60 * 60 * 1000) {
+    return remoteFeed;
+  }
+
+  // 3) Fallback in Android APK: native direct Kupi.cz fetcher
+  if (window.AndroidBridge?.fetchLiveDeals) {
+    const nativeRes = await fetchViaAndroidBridge(stores);
+    if (nativeRes) return nativeRes;
+  }
+
+  // 4) Fallback to bundled ./akce.json inside APK assets (works completely offline!)
+  const bundledFeed = await tryStaticDealsFeed('./akce.json', stores, 2500);
+  if (bundledFeed) return bundledFeed;
+
+  return createSnapshotDeals(primary, stores);
 }
 
 // Strictly filter deals to ONLY the user's selected store(s)

@@ -21,7 +21,7 @@ function walk(dir, base = '') {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       out.push(...walk(full, rel));
-    } else if (entry.isFile() && rel !== 'ota-manifest.json') {
+    } else if (entry.isFile() && rel !== 'ota-manifest.json' && rel !== 'sw.js' && rel !== 'akce.json') {
       out.push(rel);
     }
   }

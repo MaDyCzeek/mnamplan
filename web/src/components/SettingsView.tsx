@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, CloudDownload, Copy, Download, Moon, RefreshCw, RotateCcw, Sparkles, Sun, Upload } from 'lucide-react';
-import type { Appliance, Category, DayKey, StoreId, TasteProfile, UserPreferences } from '../types';
-import { APPLIANCES, CATEGORIES, DAYS, STORES } from '../data/constants';
+import type { Appliance, Category, DayKey, DietaryFilter, StoreId, TasteProfile, UserPreferences } from '../types';
+import { APPLIANCES, CATEGORIES, DAYS, DIETARY_FILTERS, STORES } from '../data/constants';
 import { resolveImg } from '../data/images';
 import {
   APP_BUILD,
@@ -17,6 +17,8 @@ interface Props {
   prefs: UserPreferences;
   taste: TasteProfile;
   customRecipesCount: number;
+  matchingRecipesCount: number;
+  totalRecipesCount: number;
   otaState: OtaStatusPayload;
   onUpdatePrefs: (next: UserPreferences) => void;
   onRegenerateWeek: () => void;
@@ -31,6 +33,8 @@ export const SettingsView: React.FC<Props> = ({
   prefs,
   taste,
   customRecipesCount,
+  matchingRecipesCount,
+  totalRecipesCount,
   otaState,
   onUpdatePrefs,
   onRegenerateWeek,
@@ -72,6 +76,16 @@ export const SettingsView: React.FC<Props> = ({
       preferredCategories: exists
         ? prefs.preferredCategories.filter((x) => x !== c)
         : [...prefs.preferredCategories, c],
+    });
+  };
+
+  const toggleDietary = (f: DietaryFilter) => {
+    triggerHaptic();
+    const curr = prefs.dietaryFilters ?? [];
+    const exists = curr.includes(f);
+    onUpdatePrefs({
+      ...prefs,
+      dietaryFilters: exists ? curr.filter((x) => x !== f) : [...curr, f],
     });
   };
 
@@ -316,6 +330,35 @@ export const SettingsView: React.FC<Props> = ({
         </div>
       </div>
 
+      {/* Hard Dietary & Allergen Filters */}
+      <div className="card-flat" style={{ padding: 14, marginTop: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+          <div style={{ fontWeight: 900, fontSize: 15 }}>🛡️ Alergeny a stravovací omezení</div>
+          <span className="pill pill-green" style={{ fontSize: 11 }}>
+            {matchingRecipesCount}/{totalRecipesCount} receptů
+          </span>
+        </div>
+        <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', marginBottom: 8 }}>
+          Tvrdý filtr pro celý plánovač, swipování i generátor ze slev — zakliknuté položky aplikace striktně vynechá.
+        </div>
+        <div className="chip-grid">
+          {DIETARY_FILTERS.map((f) => {
+            const active = (prefs.dietaryFilters ?? []).includes(f.id);
+            return (
+              <button
+                key={f.id}
+                className={`toggle-chip ${active ? 'selected' : ''}`}
+                style={{ fontSize: 12.5, padding: '6px 10px' }}
+                title={f.desc}
+                onClick={() => toggleDietary(f.id)}
+              >
+                {f.emoji} {f.label} {active && <Check size={13} strokeWidth={3} />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Appliances */}
       <div className="card-flat" style={{ padding: 14, marginTop: 12 }}>
         <div style={{ fontWeight: 900, fontSize: 15, marginBottom: 8 }}>Moje kuchyňské spotřebiče</div>
@@ -415,6 +458,16 @@ export const SettingsView: React.FC<Props> = ({
           </div>
         )}
       </div>
+
+      {/* PWA Install Guide (visible when opened in browser on iPhone/Android/PC) */}
+      {!window.AndroidBridge && (
+        <div className="card-flat" style={{ padding: 14, marginTop: 12, background: 'var(--blue-soft)' }}>
+          <div style={{ fontWeight: 900, fontSize: 15, marginBottom: 4 }}>📲 Nainstalovat jako aplikaci (PWA)</div>
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, opacity: 0.9 }}>
+            MňamPlán funguje plnohodnotně i bez APK a offline: na <strong>iPhonu (Safari)</strong> klepni na <em>Sdílet → Přidat na plochu</em>; na <strong>Androidu (Chrome)</strong> klepni na <em>⋮ → Přidat na plochu / Nainstalovat</em>.
+          </p>
+        </div>
+      )}
 
       {/* OTA Auto Updates (GitHub Pages) */}
       <div className="card-flat" style={{ padding: 14, marginTop: 12 }}>

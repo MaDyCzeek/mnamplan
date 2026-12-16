@@ -1,8 +1,11 @@
-name: Deploy MňamPlán OTA & Web (GitHub Pages)
+name: Deploy MňamPlán PWA, OTA & Daily Deals Feed
 
 on:
   push:
     branches: ["main"]
+  schedule:
+    # Runs every morning at 05:00 UTC (06:00 CET / 07:00 CEST) to refresh akce.json
+    - cron: "0 5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -31,11 +34,14 @@ jobs:
           cache: "npm"
           cache-dependency-path: web/package-lock.json
 
+      - name: Fetch daily Czech supermarket deals (akce.json)
+        run: node scripts/fetch-deals-feed.mjs
+
       - name: Install dependencies
         working-directory: web
         run: npm ci
 
-      - name: Build web & OTA manifest
+      - name: Build PWA, OTA manifest & bundled deals
         working-directory: web
         run: npm run build
 

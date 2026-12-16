@@ -11,7 +11,8 @@ import type {
   UserPreferences,
 } from '../types';
 import { pickBestDishPhoto } from '../data/images';
-import { STORES, THEME_WEEKS } from '../data/constants';
+import { DIETARY_FILTERS, STORES, THEME_WEEKS } from '../data/constants';
+import { matchesDietaryFilters } from './dietary';
 
 interface ProteinSpec {
   id: string;
@@ -518,20 +519,19 @@ export function generateRecipesFromDeals(
   const topS = rankedStyles;
 
   let attempts = 0;
-  while (generated.length < count && attempts < 60) {
+  const activeDiet = prefs.dietaryFilters ?? [];
+  while (generated.length < count && attempts < 140) {
     const idx = attempts + seedOffset * 5;
     const protein = topP[idx % topP.length];
     const style = topS[(Math.floor(idx / 2) + (idx % 3)) % topS.length];
     const side = usableSides[(idx + style.id.length) % usableSides.length];
     attempts++;
 
-    const comboKey = `${protein.id}__${style.id}`;
+    const comboKey = `${protein.id}__${style.id}__${side.id}`;
     if (usedCombos.has(comboKey)) continue;
     // Avoid awkward combinations (e.g. eggs + coconut curry)
     if (protein.id === 'vejce-tvaroh' && style.id === 'curry-coconut') continue;
     if (protein.id === 'losos' && style.id === 'czech-onion-mustard') continue;
-
-    usedCombos.add(comboKey);
 
     const dealNames = focusDeals
       .filter((d) => d.matchedKeys.some((k) => protein.matchKeys.includes(k)))
@@ -564,7 +564,7 @@ export function generateRecipesFromDeals(
       style.theme ? [style.theme] : []
     );
 
-    generated.push({
+    const candidate: Recipe = {
       id: `gen-${protein.id}-${style.id}-${side.id}-${Date.now()}-${generated.length}`,
       name: dishName,
       subtitle: dishSub,
@@ -587,7 +587,14 @@ export function generateRecipesFromDeals(
       isGenerated: true,
       isCustom: true,
       dealSourceNames: dealNames,
-    });
+    };
+
+    if (activeDiet.length > 0 && !matchesDietaryFilters(candidate, activeDiet)) {
+      continue;
+    }
+
+    usedCombos.add(comboKey);
+    generated.push(candidate);
   }
 
   return generated;
@@ -618,9 +625,15 @@ export function generateAiRecipesFromDeals(
       ? `Aktivní tematický týden v obchodě: ${THEME_WEEKS[activeTheme].title} (${THEME_WEEKS[activeTheme].subtitle}).`
       : '';
 
+    const dietRules = (prefs.dietaryFilters ?? [])
+      .map((id) => DIETARY_FILTERS.find((d) => d.id === id)?.label)
+      .filter(Boolean)
+      .join(', ');
+
     const applianceNames = prefs.appliances.join(', ');
     const prompt = `Jsi český šéfkuchař. Vymysli 4 originální, chutné a praktické české/světové recepty (oběd nebo večeře) pro ${prefs.servings} porce z aktuálních akcí v obchodě ${storeName}.
 POUŽIJ POUZE tyto spotřebiče, které má uživatel doma: ${applianceNames}. NIKDY nevymýšlej recepty pro spotřebiče, které v seznamu nejsou (např. bez horkovzdušné fritézy, pokud není uvedena).
+${dietRules ? `STRIKTNÍ STRAVOVACÍ OMEZENÍ A ALERGENY (NIKDY neporuš!): ${dietRules}.` : ''}
 ${themeText}
 ${customCraving ? `Přání uživatele: ${customCraving}` : ''}
 Aktuální zlevněné potraviny:

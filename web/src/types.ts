@@ -6,6 +6,15 @@ export type Appliance = 'pan' | 'pot' | 'oven' | 'airfryer' | 'microwave' | 'ble
 
 export type Category = 'everyday' | 'czech' | 'quick' | 'fitness';
 
+export type DietaryFilter =
+  | 'gluten_free'
+  | 'lactose_free'
+  | 'nut_free'
+  | 'vegetarian'
+  | 'no_mushrooms'
+  | 'no_fish'
+  | 'kid_friendly';
+
 export type ThemeWeekId = 'greek' | 'italian' | 'asian' | 'mexican' | 'american' | 'czech';
 
 export type Aisle =
@@ -106,6 +115,7 @@ export interface UserPreferences {
   geminiApiKey?: string;
   mealPrepTwoDays?: boolean;
   darkMode?: boolean;
+  dietaryFilters?: DietaryFilter[];
 }
 
 export interface DayPlanEntry {

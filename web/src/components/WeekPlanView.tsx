@@ -13,7 +13,7 @@ import {
   Tag,
 } from 'lucide-react';
 import type { DayKey, LiveDeal, MealSlot, Recipe, ThemeWeekId, UserPreferences, WeekPlan } from '../types';
-import { DAYS, STORES, THEME_WEEKS } from '../data/constants';
+import { DAYS, DIETARY_FILTERS, STORES, THEME_WEEKS } from '../data/constants';
 import { getRecipeDealsSummary } from '../utils/deals';
 import { computePlanStats, getRecipePricePerServing, getRecipeRegularPricePerServing } from '../utils/planner';
 import { triggerHaptic } from '../utils/storage';
@@ -114,6 +114,30 @@ export const WeekPlanView: React.FC<Props> = ({
           </button>
         </div>
       </div>
+
+      {/* Active Dietary / Allergen Filters Strip */}
+      {prefs.dietaryFilters && prefs.dietaryFilters.length > 0 && (
+        <div
+          onClick={onOpenSettings}
+          style={{
+            display: 'flex',
+            gap: 5,
+            flexWrap: 'wrap',
+            marginTop: 8,
+            cursor: 'pointer',
+          }}
+        >
+          {prefs.dietaryFilters.map((fid) => {
+            const meta = DIETARY_FILTERS.find((x) => x.id === fid);
+            if (!meta) return null;
+            return (
+              <span key={fid} className="pill pill-green" style={{ fontSize: 11, padding: '2px 8px' }}>
+                🛡️ {meta.emoji} {meta.label}
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       {/* Active Thematic Week Pill Banner */}
       {activeThemeInfo && (
@@ -460,11 +484,11 @@ export const WeekPlanView: React.FC<Props> = ({
                         </span>
                       </div>
 
-                      <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+                      <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexShrink: 0 }}>
                         {nextDayMeta && !leftoverFrom && (
                           <button
                             className={`btn btn-sm ${prepForNextDay ? 'btn-yellow' : 'btn-secondary'}`}
-                            style={{ padding: '5px 8px', fontSize: 11.5 }}
+                            style={{ padding: '5px 8px', fontSize: 11.5, whiteSpace: 'nowrap', flexShrink: 0 }}
                             onClick={() => {
                               triggerHaptic();
                               onToggleTwoDayPrep(d.key, slot);
@@ -475,12 +499,12 @@ export const WeekPlanView: React.FC<Props> = ({
                                 : `Uvařit na 2 dny (${d.short} + ${nextDayMeta.short})`
                             }
                           >
-                            📦 {prepForNextDay ? '2 dny ✓' : '2 dny'}
+                            📦 {prepForNextDay ? '2d ✓' : '2d'}
                           </button>
                         )}
                         <button
                           className="btn btn-secondary btn-sm"
-                          style={{ padding: '5px 9px', fontSize: 11.5 }}
+                          style={{ padding: '5px 8px', fontSize: 11.5, whiteSpace: 'nowrap', flexShrink: 0 }}
                           onClick={() => {
                             triggerHaptic();
                             onQuickSwap(d.key, slot);
@@ -490,7 +514,7 @@ export const WeekPlanView: React.FC<Props> = ({
                         </button>
                         <button
                           className="btn btn-yellow btn-sm"
-                          style={{ padding: '5px 8px', fontSize: 11.5 }}
+                          style={{ padding: '5px 8px', fontSize: 11.5, flexShrink: 0 }}
                           onClick={() => {
                             triggerHaptic();
                             onOpenSwapPicker(d.key, slot);

@@ -14,6 +14,7 @@ import type {
 } from '../types';
 import { AISLES, DAYS, STORES } from '../data/constants';
 import { computeIngredientRealPrice, getPackHint, getRecipeDealsSummary } from './deals';
+import { matchesDietaryFilters } from './dietary';
 
 export function getRecipePricePerServing(
   recipe: Recipe,
@@ -90,10 +91,12 @@ export function getCandidatePool(
   prefs: UserPreferences,
   taste: TasteProfile
 ): Recipe[] {
-  const byAppliance = allRecipes.filter((r) => matchesAppliances(r, prefs));
-  const pool = byAppliance.length >= 6 ? byAppliance : allRecipes;
+  const byDiet = allRecipes.filter((r) => matchesDietaryFilters(r, prefs.dietaryFilters));
+  const dietPool = byDiet.length > 0 ? byDiet : allRecipes;
+  const byAppliance = dietPool.filter((r) => matchesAppliances(r, prefs));
+  const pool = byAppliance.length > 0 ? byAppliance : dietPool;
   const nonDisliked = pool.filter((r) => !taste.disliked.includes(r.id));
-  return nonDisliked.length >= 4 ? nonDisliked : pool;
+  return nonDisliked.length >= 2 ? nonDisliked : pool;
 }
 
 export function generateWeekPlan(

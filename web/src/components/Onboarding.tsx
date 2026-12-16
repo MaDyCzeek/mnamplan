@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, ChefHat, Sparkles, Utensils } from 'lucide-react';
-import type { Appliance, Category, DayKey, StoreId, UserPreferences } from '../types';
-import { APPLIANCES, CATEGORIES, DAYS, STORES } from '../data/constants';
+import type { Appliance, Category, DayKey, DietaryFilter, StoreId, UserPreferences } from '../types';
+import { APPLIANCES, CATEGORIES, DAYS, DIETARY_FILTERS, STORES } from '../data/constants';
 import { resolveImg } from '../data/images';
 import { triggerHaptic } from '../utils/storage';
 
@@ -48,6 +48,18 @@ export const Onboarding: React.FC<Props> = ({ initialPrefs, onComplete }) => {
         preferredCategories: exists
           ? p.preferredCategories.filter((x) => x !== c)
           : [...p.preferredCategories, c],
+      };
+    });
+  };
+
+  const toggleDietary = (f: DietaryFilter) => {
+    triggerHaptic();
+    setPrefs((p) => {
+      const curr = p.dietaryFilters ?? [];
+      const exists = curr.includes(f);
+      return {
+        ...p,
+        dietaryFilters: exists ? curr.filter((x) => x !== f) : [...curr, f],
       };
     });
   };
@@ -392,6 +404,29 @@ export const Onboarding: React.FC<Props> = ({ initialPrefs, onComplete }) => {
                   onClick={() => toggleCategory(c.id)}
                 >
                   {c.emoji} {c.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Dietary & Allergens */}
+        <div className="card-flat" style={{ padding: 14, marginTop: 12 }}>
+          <div style={{ fontWeight: 900, fontSize: 15, marginBottom: 4 }}>🛡️ Alergeny a omezení (volitelné)</div>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', marginBottom: 8 }}>
+            Tvrdý filtr — zakliknuté alergeny nebo potraviny ti aplikace nikdy nenabídne.
+          </div>
+          <div className="chip-grid">
+            {DIETARY_FILTERS.map((f) => {
+              const sel = (prefs.dietaryFilters ?? []).includes(f.id);
+              return (
+                <button
+                  key={f.id}
+                  className={`toggle-chip ${sel ? 'selected' : ''}`}
+                  style={{ fontSize: 12.5, padding: '6px 10px' }}
+                  onClick={() => toggleDietary(f.id)}
+                >
+                  {f.emoji} {f.label}
                 </button>
               );
             })}
