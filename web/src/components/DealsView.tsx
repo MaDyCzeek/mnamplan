@@ -61,10 +61,11 @@ export const DealsView: React.FC<Props> = ({
   const [keyDraft, setKeyDraft] = useState(prefs.geminiApiKey ?? '');
 
   const applianceSig = prefs.appliances.join(',');
+  const dietSig = (prefs.dietaryFilters ?? []).join(',');
   useEffect(() => {
     setGeneratedBatch(generateRecipesFromDeals([], dealsCache.deals, prefs, activeTheme, 6, seedOffset));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [applianceSig, prefs.store]);
+  }, [applianceSig, dietSig, prefs.store]);
 
   const storeInfo = STORES[prefs.store];
   const savedIds = useMemo(() => new Set(allRecipes.map((r) => r.id)), [allRecipes]);
@@ -172,36 +173,53 @@ export const DealsView: React.FC<Props> = ({
         </button>
       </div>
 
-      {/* Store Switcher */}
+      {/* Store Switcher (6 supermarkets with live daily flyers) */}
       <div className="day-ribbon" style={{ marginTop: 10 }}>
-        {(Object.keys(STORES) as StoreId[]).map((sid) => {
-          const s = STORES[sid];
-          const active = prefs.store === sid;
-          return (
-            <button
-              key={sid}
-              className={`toggle-chip ${active ? 'selected' : ''}`}
-              style={{ fontSize: 12.5, padding: '6px 11px' }}
-              onClick={() => {
-                triggerHaptic();
-                onChangeStore(sid);
-              }}
-            >
-              <span
-                style={{
-                  width: 9,
-                  height: 9,
-                  borderRadius: 99,
-                  background: s.badgeBg,
-                  border: '1px solid var(--ink)',
-                  display: 'inline-block',
+        {(Object.keys(STORES) as StoreId[])
+          .filter((sid) => sid !== 'rohlik')
+          .map((sid) => {
+            const s = STORES[sid];
+            const active = prefs.store === sid;
+            return (
+              <button
+                key={sid}
+                className={`toggle-chip ${active ? 'selected' : ''}`}
+                style={{ fontSize: 12.5, padding: '6px 11px' }}
+                onClick={() => {
+                  triggerHaptic();
+                  onChangeStore(sid);
                 }}
-              />
-              {s.name}
-            </button>
-          );
-        })}
+              >
+                <span
+                  style={{
+                    width: 9,
+                    height: 9,
+                    borderRadius: 99,
+                    background: s.badgeBg,
+                    border: '1px solid var(--ink)',
+                    display: 'inline-block',
+                  }}
+                />
+                {s.name}
+              </button>
+            );
+          })}
       </div>
+
+      {prefs.store === 'rohlik' && (
+        <div
+          className="card-flat"
+          style={{
+            padding: '10px 12px',
+            marginTop: 10,
+            background: 'var(--blue-soft)',
+            fontSize: 12,
+            fontWeight: 800,
+          }}
+        >
+          ℹ️ <strong>Rohlík.cz</strong> nemá klasické týdenní letáky na Kupi.cz — pro živé akce přepni nahoře na Lidl, Kaufland, Penny, Tesco, Albert nebo Billu.
+        </div>
+      )}
 
       {/* Thematic Weeks (e.g. Lidl Greek Week!) */}
       <div className="card-flat" style={{ padding: 13, marginTop: 10 }}>

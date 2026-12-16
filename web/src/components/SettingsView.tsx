@@ -296,7 +296,7 @@ export const SettingsView: React.FC<Props> = ({
                   onUpdatePrefs({ ...prefs, store: nextList[0], selectedStores: nextList });
                 }}
               >
-                {s.name} {isSelected && <Check size={13} strokeWidth={3} />}
+                {s.name}{sid === 'rohlik' ? ' (bez letáků)' : ''} {isSelected && <Check size={13} strokeWidth={3} />}
               </button>
             );
           })}
@@ -356,6 +356,9 @@ export const SettingsView: React.FC<Props> = ({
               </button>
             );
           })}
+        </div>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', marginTop: 8, opacity: 0.9 }}>
+          ℹ️ Filtry vycházejí ze základních surovin receptů — u závažných alergií vždy kontroluj složení na obalu výrobků.
         </div>
       </div>
 

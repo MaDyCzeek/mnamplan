@@ -18,6 +18,7 @@ const MEAT_PATTERNS = [
 const FISH_PATTERNS = [
   'losos', 'tunak', 'tresk', 'makrel', 'pstruh', 'kapr', 'ryb', 'krevet',
   'kalamar', 'musl', 'sardink', 'ancovick', 'pangas', 'filet z lososa',
+  'ustricov', 'worcester',
 ];
 
 const MUSHROOM_PATTERNS = [
@@ -29,7 +30,7 @@ const DAIRY_PATTERNS = [
   'mozzarell', 'eidam', 'gouda', 'cedar', 'cheddar', 'feta', 'balkan',
   'halloumi', 'cottage', 'ricott', 'mascarpon', 'niva', 'hermelin',
   'brynza', 'tzatziki', 'besamel', 'kefir', 'podmasli', 'zakysan',
-  'gorgonzol', 'camembert', 'pecorino',
+  'gorgonzol', 'camembert', 'pecorino', 'zerve', 'lucin', 'syrovatk',
 ];
 
 const GLUTEN_PATTERNS = [
@@ -37,6 +38,8 @@ const GLUTEN_PATTERNS = [
   'noky', 'knedlik', 'peciv', 'rohlik', 'housk', 'briosk', 'baget', 'chleb',
   'toust', 'strouhank', 'panko', 'pita', 'naan', 'kuskus', 'bulgur', 'udon',
   'ramen', 'vajecne nudle', 'psenic', 'jecn', 'zitn', 'seitan', 'sojova omack',
+  'krupick', 'krupic', 'kroup', 'bujon', 'ustricov', 'teriyaki', 'hoisin',
+  'pivo', 'worcester',
 ];
 
 const NUT_PATTERNS = [

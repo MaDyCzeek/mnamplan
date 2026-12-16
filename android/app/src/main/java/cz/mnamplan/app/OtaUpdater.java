@@ -20,8 +20,8 @@ import java.nio.charset.StandardCharsets;
 
 public class OtaUpdater {
 
-    public static final int BUNDLED_BUILD = 10;
-    public static final String BUNDLED_VERSION = "1.5.0";
+    public static final int BUNDLED_BUILD = 11;
+    public static final String BUNDLED_VERSION = "1.5.1";
     private static final String BASE_URL = "https://madyczeek.github.io/mnamplan/";
     private static final String MANIFEST_URL = BASE_URL + "ota-manifest.json";
     private static final String PREFS_NAME = "mnamplan_ota";

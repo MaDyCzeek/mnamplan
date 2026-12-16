@@ -270,7 +270,9 @@ export const Onboarding: React.FC<Props> = ({ initialPrefs, onComplete }) => {
           <div className="card-flat" style={{ padding: 14, marginTop: 12 }}>
             <div style={{ fontWeight: 900, fontSize: 15, marginBottom: 8 }}>Kde nejčastěji nakupuješ?</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-              {(Object.keys(STORES) as StoreId[]).map((sid) => {
+              {(Object.keys(STORES) as StoreId[])
+                .filter((sid) => sid !== 'rohlik')
+                .map((sid) => {
                 const s = STORES[sid];
                 const active = prefs.store === sid;
                 return (

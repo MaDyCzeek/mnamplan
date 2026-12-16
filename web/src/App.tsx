@@ -83,6 +83,20 @@ export default function App() {
   const [swapTarget, setSwapTarget] = useState<{ day: DayKey; slot: MealSlot } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [otaState, setOtaState] = useState<OtaStatusPayload>({ status: 'idle' });
+  const [showIosTip, setShowIosTip] = useState<boolean>(() => {
+    try {
+      if (typeof window === 'undefined' || window.AndroidBridge) return false;
+      if (localStorage.getItem('mnamplan_ios_tip_dismissed') === '1') return false;
+      const ua = navigator.userAgent || '';
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      const isStandalone =
+        (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
+        window.matchMedia?.('(display-mode: standalone)').matches;
+      return isIos && !isStandalone;
+    } catch {
+      return false;
+    }
+  });
   const mainRef = useRef<HTMLElement | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -507,6 +521,50 @@ export default function App() {
             onClick={handleReloadForOta}
           >
             Použít hned
+          </button>
+        </div>
+      )}
+
+      {showIosTip && (
+        <div
+          style={{
+            background: 'var(--blue-soft)',
+            color: 'var(--ink)',
+            padding: '8px 12px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            fontSize: 11.5,
+            fontWeight: 800,
+            borderBottom: '2px solid var(--ink)',
+            flexShrink: 0,
+          }}
+        >
+          <span>
+            📲 <strong>iPhone tip:</strong> Klepni na <em>Sdílet → Přidat na plochu</em>, jinak Safari po 7 dnech maže uložený jídelníček.
+          </span>
+          <button
+            onClick={() => {
+              setShowIosTip(false);
+              try {
+                localStorage.setItem('mnamplan_ios_tip_dismissed', '1');
+              } catch {
+                // ignore
+              }
+            }}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'var(--ink)',
+              fontWeight: 900,
+              fontSize: 15,
+              padding: '2px 6px',
+              flexShrink: 0,
+            }}
+            aria-label="Zavřít tip"
+          >
+            ✕
           </button>
         </div>
       )}

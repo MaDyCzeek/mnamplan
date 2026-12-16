@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mnamplan-pwa-v150';
+const CACHE_NAME = 'mnamplan-pwa-v151';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -35,18 +35,19 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Fresh daily deals feed & OTA manifest: network-first, fallback to offline cache
+  // Fresh daily deals feed & OTA manifest: Network-First with normalized cache key (ignores ?t=... query params offline!)
   if (url.pathname.endsWith('/akce.json') || url.pathname.endsWith('/ota-manifest.json')) {
+    const cacheKey = url.pathname.endsWith('/akce.json') ? './akce.json' : './ota-manifest.json';
     event.respondWith(
       fetch(req)
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+            caches.open(CACHE_NAME).then((c) => c.put(cacheKey, copy));
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match(cacheKey))
     );
     return;
   }
