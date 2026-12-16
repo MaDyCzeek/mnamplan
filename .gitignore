@@ -1,0 +1,24 @@
+# Secrets & signing keys (NEVER commit!)
+*.jks
+*.keystore
+signing.properties
+android/signing.properties
+android/local.properties
+.env
+.env.*
+
+# Built binaries & generated assets
+*.apk
+*.aab
+web/dist/
+web/node_modules/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
