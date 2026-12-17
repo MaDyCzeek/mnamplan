@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mnamplan-pwa-v151';
+const CACHE_NAME = 'mnamplan-pwa-v152';
 const CORE_ASSETS = [
   './',
   './index.html',

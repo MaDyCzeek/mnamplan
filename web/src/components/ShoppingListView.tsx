@@ -148,7 +148,7 @@ export const ShoppingListView: React.FC<Props> = ({
           </div>
           <div style={{ textAlign: 'right' }}>
             {totalSaved > 0 && (
-              <span className="pill" style={{ background: '#FFE2DC', color: '#B3261E', fontSize: 11.5, marginBottom: 4 }}>
+              <span className="pill" style={{ background: 'var(--promo-bg)', color: 'var(--promo-fg)', fontSize: 11.5, marginBottom: 4 }}>
                 🔥 Ušetříš ~{totalSaved} Kč
               </span>
             )}
@@ -328,8 +328,8 @@ export const ShoppingListView: React.FC<Props> = ({
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 4,
-                          background: '#FFE2DC',
-                          color: '#B3261E',
+                          background: 'var(--promo-bg)',
+                          color: 'var(--promo-fg)',
                           padding: '1px 6px',
                           borderRadius: 6,
                           fontSize: 10.5,
@@ -376,6 +376,7 @@ export const ShoppingListView: React.FC<Props> = ({
                       borderRadius: 9,
                       border: '1.8px solid var(--ink)',
                       background: isPantry ? 'var(--yellow)' : 'var(--bg-soft)',
+                      color: isPantry ? '#23140B' : 'var(--ink)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -420,13 +421,14 @@ export const ShoppingListView: React.FC<Props> = ({
                     height: 30,
                     borderRadius: 9,
                     border: '1.8px solid var(--ink)',
-                    background: '#FFE4DF',
+                    background: 'var(--promo-bg)',
+                    color: 'var(--promo-fg)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <Trash2 size={14} color="#D93829" />
+                  <Trash2 size={14} />
                 </button>
               </div>
             ))}

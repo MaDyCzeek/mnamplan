@@ -310,7 +310,8 @@ export const RecipeDetailModal: React.FC<Props> = ({
                   bottom: 10,
                   padding: '5px 10px',
                   fontSize: 12,
-                  background: 'rgba(255, 248, 238, 0.94)',
+                  background: 'var(--photo-btn-bg)',
+                  color: 'var(--ink)',
                 }}
                 onClick={() => {
                   triggerHaptic();
@@ -333,8 +334,8 @@ export const RecipeDetailModal: React.FC<Props> = ({
                 padding: '8px 11px',
                 borderRadius: 12,
                 border: '1.8px solid var(--ink)',
-                background: '#FFE2DC',
-                color: '#B3261E',
+                background: 'var(--promo-bg)',
+                color: 'var(--promo-fg)',
                 fontSize: 12,
                 fontWeight: 900,
               }}
@@ -372,7 +373,7 @@ export const RecipeDetailModal: React.FC<Props> = ({
               <div className="macro-val">{recipe.macros.carbs} g</div>
               <div className="macro-lbl">Sacharidy</div>
             </div>
-            <div className="macro-box" style={{ background: '#FFF5D6' }}>
+            <div className="macro-box" style={{ background: 'var(--yellow-soft)' }}>
               <div className="macro-val">{recipe.macros.fat} g</div>
               <div className="macro-lbl">Tuky</div>
             </div>
@@ -410,7 +411,7 @@ export const RecipeDetailModal: React.FC<Props> = ({
                     alignItems: 'center',
                     gap: 10,
                     padding: '7px 0',
-                    borderTop: '1px solid rgba(35,20,11,0.08)',
+                    borderTop: '1px solid var(--border-subtle)',
                     opacity: isChecked ? 0.5 : 1,
                     cursor: 'pointer',
                   }}
@@ -423,7 +424,7 @@ export const RecipeDetailModal: React.FC<Props> = ({
                       {ing.name}
                     </div>
                     {pricing.deal && (
-                      <div style={{ fontSize: 10.5, fontWeight: 900, color: '#B3261E' }}>
+                      <div style={{ fontSize: 10.5, fontWeight: 900, color: 'var(--promo-fg)' }}>
                         🏷️ {pricing.deal.shop}: {pricing.deal.priceRaw}
                       </div>
                     )}
@@ -448,7 +449,7 @@ export const RecipeDetailModal: React.FC<Props> = ({
           </div>
 
           {/* Dedicated Prep Section */}
-          <div className="card-flat" style={{ padding: 14, marginBottom: 14, background: '#FFFDF7' }}>
+          <div className="card-flat" style={{ padding: 14, marginBottom: 14, background: 'var(--surface-warm)' }}>
             <div style={{ fontWeight: 900, fontSize: 15, marginBottom: 8 }}>🔪 Příprava surovin (před vařením)</div>
             {prepSteps.map((pText, idx) => {
               const done = checkedPrep.includes(idx);
@@ -465,7 +466,7 @@ export const RecipeDetailModal: React.FC<Props> = ({
                     gap: 9,
                     alignItems: 'flex-start',
                     padding: '6px 0',
-                    borderTop: idx > 0 ? '1px solid rgba(35,20,11,0.08)' : 'none',
+                    borderTop: idx > 0 ? '1px solid var(--border-subtle)' : 'none',
                     opacity: done ? 0.5 : 1,
                     cursor: 'pointer',
                   }}
@@ -492,7 +493,8 @@ export const RecipeDetailModal: React.FC<Props> = ({
                     height: 24,
                     borderRadius: 99,
                     background: 'var(--yellow)',
-                    border: '2px solid var(--ink)',
+                    color: '#23140B',
+                    border: '2px solid #23140B',
                     fontWeight: 900,
                     fontSize: 12,
                     display: 'flex',
@@ -517,8 +519,8 @@ export const RecipeDetailModal: React.FC<Props> = ({
 
           {recipe.chefTip && (
             <div className="card-flat" style={{ padding: 12, marginBottom: 14, background: 'var(--green-soft)', display: 'flex', gap: 9, alignItems: 'flex-start' }}>
-              <Lightbulb size={18} color="#195936" style={{ flexShrink: 0, marginTop: 1 }} />
-              <div style={{ fontSize: 13, fontWeight: 800, color: '#195936', lineHeight: 1.4 }}>
+              <Lightbulb size={18} style={{ color: 'var(--green-fg)', flexShrink: 0, marginTop: 1 }} />
+              <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--green-fg)', lineHeight: 1.4 }}>
                 <strong>Tip šéfkuchaře:</strong> {recipe.chefTip}
               </div>
             </div>

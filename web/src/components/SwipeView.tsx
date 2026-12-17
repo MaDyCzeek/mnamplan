@@ -246,11 +246,11 @@ export const SwipeView: React.FC<Props> = ({
                 height: 64,
                 borderRadius: 99,
                 padding: 0,
-                background: '#FFE4DF',
+                background: 'var(--promo-bg)',
               }}
               aria-label="Nechci"
             >
-              <X size={30} color="#D93829" strokeWidth={3} />
+              <X size={30} style={{ color: 'var(--promo-fg)' }} strokeWidth={3} />
             </button>
 
             <button
@@ -277,11 +277,11 @@ export const SwipeView: React.FC<Props> = ({
                 height: 64,
                 borderRadius: 99,
                 padding: 0,
-                background: '#D9F7E4',
+                background: 'var(--green-soft)',
               }}
               aria-label="Chutná mi"
             >
-              <Heart size={28} fill="#2E8B57" color="#2E8B57" strokeWidth={2.5} />
+              <Heart size={28} fill="var(--green)" color="var(--green)" strokeWidth={2.5} />
             </button>
           </div>
 

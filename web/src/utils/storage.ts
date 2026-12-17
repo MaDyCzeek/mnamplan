@@ -1,8 +1,8 @@
 import type { DealsCache, Recipe, ShoppingState, TasteProfile, UserPreferences, WeekPlan } from '../types';
 import { DEFAULT_PREFERENCES } from '../data/constants';
 
-export const APP_VERSION = '1.5.1';
-export const APP_BUILD = 11;
+export const APP_VERSION = '1.5.2';
+export const APP_BUILD = 12;
 
 const KEYS = {
   prefs: 'mnamplan_prefs_v1',

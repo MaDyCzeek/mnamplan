@@ -347,7 +347,7 @@ export const DealsView: React.FC<Props> = ({
               padding: 10,
               borderRadius: 14,
               border: '2px solid var(--ink)',
-              background: '#FFFDF7',
+              background: 'var(--surface-warm)',
             }}
           >
             <div style={{ fontWeight: 900, fontSize: 12.5, marginBottom: 6 }}>
@@ -595,8 +595,8 @@ export const DealsView: React.FC<Props> = ({
                       className="pill"
                       style={{
                         marginTop: 3,
-                        background: '#FFE2DC',
-                        color: '#B3261E',
+                        background: 'var(--promo-bg)',
+                        color: 'var(--promo-fg)',
                         fontSize: 10.5,
                         padding: '1px 6px',
                       }}

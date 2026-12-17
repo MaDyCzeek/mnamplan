@@ -181,8 +181,8 @@ export const WeekPlanView: React.FC<Props> = ({
           <span
             className="pill"
             style={{
-              background: overBudget ? '#FFE2DC' : 'var(--green-soft)',
-              color: overBudget ? '#B3261E' : '#195936',
+              background: overBudget ? 'var(--promo-bg)' : 'var(--green-soft)',
+              color: overBudget ? 'var(--promo-fg)' : 'var(--green-fg)',
             }}
           >
             {overBudget
@@ -204,7 +204,7 @@ export const WeekPlanView: React.FC<Props> = ({
         <div style={{ display: 'flex', gap: 6, marginTop: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {stats.savedCzk > 0 && (
-              <span className="pill" style={{ fontSize: 11.5, background: '#FFE2DC', color: '#B3261E' }}>
+              <span className="pill" style={{ fontSize: 11.5, background: 'var(--promo-bg)', color: 'var(--promo-fg)' }}>
                 🔥 Úspora ~{stats.savedCzk} Kč
               </span>
             )}
@@ -382,8 +382,8 @@ export const WeekPlanView: React.FC<Props> = ({
                               {leftoverFrom && (
                                 <span
                                   style={{
-                                    background: '#DCEEFF',
-                                    color: '#174B7A',
+                                    background: 'var(--blue-soft)',
+                                    color: 'var(--blue-fg)',
                                     border: '1.5px solid var(--ink)',
                                     borderRadius: 99,
                                     fontSize: 10,
@@ -399,7 +399,7 @@ export const WeekPlanView: React.FC<Props> = ({
                                   style={{
                                     background: 'var(--yellow)',
                                     color: '#23140B',
-                                    border: '1.5px solid var(--ink)',
+                                    border: '1.5px solid #23140B',
                                     borderRadius: 99,
                                     fontSize: 10,
                                     fontWeight: 900,
@@ -412,8 +412,8 @@ export const WeekPlanView: React.FC<Props> = ({
                               {matchedDeals.length > 0 && (
                                 <span
                                   style={{
-                                    background: '#FFE2DC',
-                                    color: '#B3261E',
+                                    background: 'var(--promo-bg)',
+                                    color: 'var(--promo-fg)',
                                     border: '1.5px solid var(--ink)',
                                     borderRadius: 99,
                                     fontSize: 10,

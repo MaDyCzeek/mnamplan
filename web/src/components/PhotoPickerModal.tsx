@@ -209,7 +209,7 @@ export const PhotoPickerModal: React.FC<Props> = ({
             </div>
 
             {searchError && (
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#B3261E', marginTop: 6 }}>{searchError}</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--promo-fg)', marginTop: 6 }}>{searchError}</div>
             )}
 
             {onlineResults.length > 0 && (
