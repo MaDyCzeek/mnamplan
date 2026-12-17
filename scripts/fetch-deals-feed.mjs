@@ -40,6 +40,8 @@ function decodeHtml(str) {
     .trim();
 }
 
+let diagnosticLogged = false;
+
 async function fetchHtml(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
@@ -48,13 +50,32 @@ async function fetchHtml(url) {
       headers: {
         'User-Agent': USER_AGENT,
         'Accept-Language': 'cs-CZ,cs;q=0.9',
-        Accept: 'text/html,application/xhtml+xml',
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
       },
       signal: controller.signal,
     });
-    if (!res.ok) return '';
-    return await res.text();
-  } catch {
+    const text = await res.text();
+    if (!res.ok) {
+      if (!diagnosticLogged) {
+        diagnosticLogged = true;
+        console.log(
+          `[DIAG] url=${url} status=${res.status} server=${res.headers.get('server') || '-'} cf-ray=${res.headers.get('cf-ray') || '-'} location=${res.headers.get('location') || '-'} body=${JSON.stringify(text.slice(0, 200))}`
+        );
+      }
+      return '';
+    }
+    if (!text.includes('log_discount') && !url.includes('/letaky/') && !diagnosticLogged) {
+      diagnosticLogged = true;
+      console.log(
+        `[DIAG] url=${url} status=${res.status} len=${text.length} server=${res.headers.get('server') || '-'} body=${JSON.stringify(text.slice(0, 200))}`
+      );
+    }
+    return text;
+  } catch (err) {
+    if (!diagnosticLogged) {
+      diagnosticLogged = true;
+      console.log(`[DIAG] url=${url} error=${String(err)}`);
+    }
     return '';
   } finally {
     clearTimeout(timer);
